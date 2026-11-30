@@ -1,0 +1,40 @@
+{
+  "country_code": "nz",
+  "statute_name": "Employment Relations Act 2000 (Part 6D)",
+  "rules": [
+    {
+      "id": "nz_ordinary_daily_hours",
+      "what": "Standard full-time daily hours threshold before overtime allocation",
+      "values": {
+        "ordinary_daily_hours": 8.0
+      },
+      "source_url": "https://www.employment.govt.nz/hours-and-wages/hours-of-work",
+      "checked_on": "2026-11-30"
+    },
+    {
+      "id": "nz_meal_break_entitlement",
+      "what": "Mandatory 30-minute unpaid meal break for work periods exceeding 5 hours",
+      "values": {
+        "unpaid_break_threshold_h": 5.0,
+        "unpaid_break_min": 30
+      },
+      "source_url": "https://www.employment.govt.nz/hours-and-wages/breaks/rest-and-meal-breaks",
+      "checked_on": "2026-11-30"
+    },
+    {
+      "id": "nz_rounding_increment",
+      "what": "Standard 15-minute timesheet punch rounding interval",
+      "values": {
+        "rounding_increment_min": 15
+      },
+      "source_url": "https://www.employment.govt.nz/hours-and-wages/keeping-accurate-records",
+      "checked_on": "2026-11-30"
+    }
+  ],
+  "defaults": {
+    "ordinary_daily_hours": 8.0,
+    "unpaid_break_threshold_h": 5.0,
+    "unpaid_break_min": 30,
+    "rounding_increment_min": 15
+  }
+}
