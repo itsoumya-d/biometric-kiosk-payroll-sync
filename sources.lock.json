@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "locked_at": "2026-11-30T15:00:00Z",
+  "sources": {
+    "https://www.employment.govt.nz/hours-and-wages/hours-of-work": {
+      "country": "nz",
+      "authority": "Employment New Zealand (Ministry of Business, Innovation and Employment)",
+      "checked_on": "2026-11-30",
+      "rule_ids": ["nz_ordinary_daily_hours"]
+    },
+    "https://www.employment.govt.nz/hours-and-wages/breaks/rest-and-meal-breaks": {
+      "country": "nz",
+      "authority": "Employment New Zealand",
+      "checked_on": "2026-11-30",
+      "rule_ids": ["nz_meal_break_entitlement"]
+    },
+    "https://www.employment.govt.nz/hours-and-wages/keeping-accurate-records": {
+      "country": "nz",
+      "authority": "Employment New Zealand",
+      "checked_on": "2026-11-30",
+      "rule_ids": ["nz_rounding_increment"]
+    },
+    "https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008238": {
+      "country": "at",
+      "authority": "Rechtsinformationssystem des Bundes (RIS / Bundeskanzleramt Österreich)",
+      "checked_on": "2026-11-30",
+      "rule_ids": ["azg_normal_daily_hours", "azg_daily_max_hours_limit"]
+    },
+    "https://www.arbeiterkammer.at/arbeitszeit": {
+      "country": "at",
+      "authority": "Kammer für Arbeiter und Angestellte (AK Österreich)",
+      "checked_on": "2026-11-30",
+      "rule_ids": ["azg_mandatory_break_threshold"]
+    }
+  }
+}

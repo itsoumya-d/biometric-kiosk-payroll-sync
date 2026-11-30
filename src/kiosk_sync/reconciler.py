@@ -9,6 +9,8 @@ import json
 import math
 from typing import Iterable
 
+from kiosk_sync.rules import load_country_pack
+
 
 @dataclass(frozen=True)
 class SiteConfig:
@@ -103,12 +105,27 @@ def validate_punch_integrity(ev: PunchEvent, site: SiteConfig) -> list[str]:
 def reconcile_shifts(
     events: Iterable[PunchEvent],
     sites: dict[str, SiteConfig],
-    ordinary_daily_hours: float = 8.0,
-    unpaid_break_threshold_h: float = 5.0,
-    unpaid_break_min: int = 30,
-    rounding_increment_min: int = 15,
+    ordinary_daily_hours: float | None = None,
+    unpaid_break_threshold_h: float | None = None,
+    unpaid_break_min: int | None = None,
+    rounding_increment_min: int | None = None,
+    country: str = "nz",
 ) -> tuple[list[PayrollLine], list[str]]:
-    """Pair validated clock-in/out punches into rounded payroll lines with break rules."""
+    """Pair validated clock-in/out punches into rounded payroll lines with statutory rules."""
+    pack = load_country_pack(country)
+    ord_h = pack.ordinary_daily_hours if ordinary_daily_hours is None else ordinary_daily_hours
+    break_thresh = (
+        pack.unpaid_break_threshold_h
+        if unpaid_break_threshold_h is None
+        else unpaid_break_threshold_h
+    )
+    brk_min = pack.unpaid_break_min if unpaid_break_min is None else unpaid_break_min
+    round_inc = (
+        pack.rounding_increment_min
+        if rounding_increment_min is None
+        else rounding_increment_min
+    )
+
     cleaned, dropped = deduplicate_punches(events)
     active_in: dict[str, PunchEvent] = {}
     lines: list[PayrollLine] = []
@@ -127,12 +144,21 @@ def reconcile_shifts(
             continue
 
         raw_min = (ev.recorded_at - start.recorded_at).total_seconds() / 60.0
-        break_min = unpaid_break_min if (raw_min / 60.0) > unpaid_break_threshold_h else 0
-        net_hours = _round_hours(max(raw_min - break_min, 0.0), rounding_increment_min)
-        reg = round(min(net_hours, ordinary_daily_hours), 2)
-        ot = round(max(net_hours - ordinary_daily_hours, 0.0), 2)
+        break_min = brk_min if (raw_min / 60.0) > break_thresh else 0
+        net_hours = _round_hours(max(raw_min - break_min, 0.0), round_inc)
+        reg = round(min(net_hours, ord_h), 2)
+        ot = round(max(net_hours - ord_h, 0.0), 2)
 
-        all_flags = tuple(dict.fromkeys(validate_punch_integrity(start, site) + flags)) if site else tuple(flags)
+        statutory_flags: list[str] = []
+        if pack.country_code == "at" and net_hours > pack.max_daily_working_hours:
+            statutory_flags.append(f"azg_max_hours_breach:{net_hours}h")
+
+        combined_flags = list(flags) + statutory_flags
+        all_flags = (
+            tuple(dict.fromkeys(validate_punch_integrity(start, site) + combined_flags))
+            if site
+            else tuple(combined_flags)
+        )
         lines.append(
             PayrollLine(
                 employee_id=ev.employee_id,
