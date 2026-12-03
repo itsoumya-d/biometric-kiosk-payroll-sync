@@ -105,3 +105,90 @@ def test_at_daily_hours_exceeding_12h_flags_anomaly():
     assert lines[0].regular_hours == 8.0
     assert lines[0].overtime_hours == 5.5
     assert "azg_max_hours_breach:13.5h" in lines[0].anomalies
+
+
+def test_load_country_pack_in():
+    # Official sources:
+    # - https://www.labour.gov.in/static/uploads/2026/05/6eb0c35ba63b776487a025e5123b6b12.pdf (Rule 5(1): 8h normal day)
+    # - https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf (Factories Act §§ 54-56)
+    pack = load_country_pack("in")
+    assert isinstance(pack, CountryRulePack)
+    assert pack.country_code == "in"
+    assert pack.ordinary_daily_hours == 8.0
+    assert pack.unpaid_break_threshold_h == 5.0
+    assert pack.unpaid_break_min == 30
+    assert pack.max_daily_working_hours == 9.0
+    assert pack.max_spreadover_hours == 10.5
+    assert len(pack.rules) >= 4
+
+
+def test_in_rest_interval_and_normal_day_boundaries():
+    # India: 5h continuous cap before mandatory >= 30m rest interval (Factories Act 1948, § 55(1));
+    # normal working day = 8h before overtime (Code on Wages Central Rules, Rule 5(1)).
+    # Sources:
+    # - https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf (§ 55(1))
+    # - https://www.labour.gov.in/static/uploads/2026/05/6eb0c35ba63b776487a025e5123b6b12.pdf (Rule 5(1))
+    sites = {"blr-hub": SiteConfig("blr-hub", 12.9716, 77.5946, radius_m=200.0)}
+
+    # Case A: exactly 5.0h continuous work does not exceed 5h -> 0 break deducted, 5.0h regular
+    ev_5h = [
+        PunchEvent("p1", "emp-in1", "k1", "blr-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("p2", "emp-in1", "k1", "blr-hub", "out", _dt(14, 0), _dt(14, 0), "kiosk"),
+    ]
+    lines_a, dropped_a = reconcile_shifts(ev_5h, sites, country="in")
+    assert dropped_a == []
+    assert lines_a[0].break_deducted_min == 0
+    assert lines_a[0].regular_hours == 5.0
+    assert lines_a[0].overtime_hours == 0.0
+    assert lines_a[0].anomalies == ()
+
+    # Case B: 9.0h raw elapsed (> 5h -> 30m rest deducted = 8.5h net -> 8.0h regular + 0.5h overtime, within 9h § 54 limit)
+    ev_9h = [
+        PunchEvent("p3", "emp-in2", "k1", "blr-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("p4", "emp-in2", "k1", "blr-hub", "out", _dt(18, 0), _dt(18, 0), "kiosk"),
+    ]
+    lines_b, dropped_b = reconcile_shifts(ev_9h, sites, country="in")
+    assert dropped_b == []
+    assert lines_b[0].break_deducted_min == 30
+    assert lines_b[0].regular_hours == 8.0
+    assert lines_b[0].overtime_hours == 0.5
+    assert lines_b[0].anomalies == ()
+
+
+def test_in_daily_max_hours_exceeding_9h_flags_anomaly():
+    # Under § 54 of The Factories Act, 1948, no adult worker shall work more than 9 hours in any day.
+    # 10.0h raw - 0.5h rest = 9.5h net exceeds 9.0h max without exceeding 10.5h spread-over.
+    # Source: https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf (§ 54)
+    sites = {"blr-hub": SiteConfig("blr-hub", 12.9716, 77.5946, radius_m=200.0)}
+    events = [
+        PunchEvent("p1", "emp-in3", "k1", "blr-hub", "in", _dt(8, 0), _dt(8, 0), "kiosk"),
+        PunchEvent("p2", "emp-in3", "k1", "blr-hub", "out", _dt(18, 0), _dt(18, 0), "kiosk"),
+    ]
+    lines, dropped = reconcile_shifts(events, sites, country="in")
+    assert dropped == []
+    assert len(lines) == 1
+    assert lines[0].break_deducted_min == 30
+    assert lines[0].regular_hours == 8.0
+    assert lines[0].overtime_hours == 1.5
+    assert "in_max_hours_breach:9.5h" in lines[0].anomalies
+    assert not any(a.startswith("in_spreadover_breach:") for a in lines[0].anomalies)
+
+
+def test_in_spreadover_exceeding_10_5h_flags_anomaly():
+    # Under § 56 of The Factories Act, 1948, total periods of work inclusive of rest intervals
+    # must not spread over more than 10.5 hours in any day.
+    # Source: https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf (§ 56)
+    sites = {"blr-hub": SiteConfig("blr-hub", 12.9716, 77.5946, radius_m=200.0)}
+    events = [
+        PunchEvent("p1", "emp-in4", "k1", "blr-hub", "in", _dt(7, 0), _dt(7, 0), "kiosk"),
+        PunchEvent("p2", "emp-in4", "k1", "blr-hub", "out", _dt(18, 0), _dt(18, 0), "kiosk"),
+    ]
+    lines, dropped = reconcile_shifts(events, sites, country="in")
+    assert dropped == []
+    assert len(lines) == 1
+    assert lines[0].break_deducted_min == 30
+    assert lines[0].regular_hours == 8.0
+    assert lines[0].overtime_hours == 2.5
+    assert "in_max_hours_breach:10.5h" in lines[0].anomalies
+    assert "in_spreadover_breach:11.0h" in lines[0].anomalies
+

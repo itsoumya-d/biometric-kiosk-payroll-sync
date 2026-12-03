@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "locked_at": "2026-11-30T15:00:00Z",
+  "locked_at": "2026-12-03T06:25:00Z",
   "sources": {
     "https://www.employment.govt.nz/hours-and-wages/hours-of-work": {
       "country": "nz",
@@ -31,6 +31,18 @@
       "authority": "Kammer für Arbeiter und Angestellte (AK Österreich)",
       "checked_on": "2026-11-30",
       "rule_ids": ["azg_mandatory_break_threshold"]
+    },
+    "https://www.labour.gov.in/static/uploads/2026/05/6eb0c35ba63b776487a025e5123b6b12.pdf": {
+      "country": "in",
+      "authority": "Ministry of Labour & Employment, Government of India (Gazette of India / Code on Wages Central Rules)",
+      "checked_on": "2026-12-03",
+      "rule_ids": ["in_normal_daily_hours"]
+    },
+    "https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf": {
+      "country": "in",
+      "authority": "Ministry of Labour & Employment, Government of India (The Factories Act, 1948)",
+      "checked_on": "2026-12-03",
+      "rule_ids": ["in_rest_interval_threshold", "in_daily_max_hours_limit", "in_daily_spreadover_limit"]
     }
   }
 }

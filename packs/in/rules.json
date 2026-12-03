@@ -1,0 +1,51 @@
+{
+  "country_code": "in",
+  "statute_name": "Factories Act, 1948 (§§ 54-56) & Code on Wages Central Rules (Rule 5)",
+  "rules": [
+    {
+      "id": "in_normal_daily_hours",
+      "what": "Normal working day hours threshold before overtime (Code on Wages Central Rules, Rule 5(1))",
+      "values": {
+        "ordinary_daily_hours": 8.0
+      },
+      "source_url": "https://www.labour.gov.in/static/uploads/2026/05/6eb0c35ba63b776487a025e5123b6b12.pdf",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "id": "in_rest_interval_threshold",
+      "what": "Mandatory rest interval of at least 30 minutes (half an hour) when continuous work exceeds 5 hours (§ 55(1), Factories Act, 1948)",
+      "values": {
+        "unpaid_break_threshold_h": 5.0,
+        "unpaid_break_min": 30
+      },
+      "source_url": "https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "id": "in_daily_max_hours_limit",
+      "what": "Statutory maximum daily hours for adult workers (§ 54, Factories Act, 1948)",
+      "values": {
+        "max_daily_working_hours": 9.0
+      },
+      "source_url": "https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf",
+      "checked_on": "2026-12-03"
+    },
+    {
+      "id": "in_daily_spreadover_limit",
+      "what": "Maximum daily spread-over inclusive of rest intervals (§ 56, Factories Act, 1948)",
+      "values": {
+        "max_spreadover_hours": 10.5
+      },
+      "source_url": "https://www.labour.gov.in/static/uploads/2025/06/b878b8d9f3d9abc62fbe0a6c92f606e3.pdf",
+      "checked_on": "2026-12-03"
+    }
+  ],
+  "defaults": {
+    "ordinary_daily_hours": 8.0,
+    "unpaid_break_threshold_h": 5.0,
+    "unpaid_break_min": 30,
+    "rounding_increment_min": 15,
+    "max_daily_working_hours": 9.0,
+    "max_spreadover_hours": 10.5
+  }
+}

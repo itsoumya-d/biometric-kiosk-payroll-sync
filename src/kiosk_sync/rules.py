@@ -25,6 +25,7 @@ class CountryRulePack:
     unpaid_break_min: int
     rounding_increment_min: int
     max_daily_working_hours: float = 12.0
+    max_spreadover_hours: float | None = None
     rules: tuple[StatutoryRule, ...] = field(default_factory=tuple)
 
 
@@ -83,5 +84,10 @@ def load_country_pack(country: str) -> CountryRulePack:
         unpaid_break_min=int(defaults.get("unpaid_break_min", 30)),
         rounding_increment_min=int(defaults.get("rounding_increment_min", 15)),
         max_daily_working_hours=float(defaults.get("max_daily_working_hours", 12.0)),
+        max_spreadover_hours=(
+            float(defaults["max_spreadover_hours"])
+            if defaults.get("max_spreadover_hours") is not None
+            else None
+        ),
         rules=parsed_rules,
     )
