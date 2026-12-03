@@ -152,6 +152,12 @@ def reconcile_shifts(
         statutory_flags: list[str] = []
         if pack.country_code == "at" and net_hours > pack.max_daily_working_hours:
             statutory_flags.append(f"azg_max_hours_breach:{net_hours}h")
+        elif pack.country_code == "in":
+            if net_hours > pack.max_daily_working_hours:
+                statutory_flags.append(f"in_max_hours_breach:{net_hours}h")
+            raw_hours = round(raw_min / 60.0, 2)
+            if pack.max_spreadover_hours is not None and raw_hours > pack.max_spreadover_hours:
+                statutory_flags.append(f"in_spreadover_breach:{raw_hours}h")
 
         combined_flags = list(flags) + statutory_flags
         all_flags = (
