@@ -43,6 +43,24 @@
       "authority": "Ministry of Labour & Employment, Government of India (The Factories Act, 1948)",
       "checked_on": "2026-12-03",
       "rule_ids": ["in_rest_interval_threshold", "in_daily_max_hours_limit", "in_daily_spreadover_limit"]
+    },
+    "https://www.gesetze-im-internet.de/arbzg/__3.html": {
+      "country": "de",
+      "authority": "Bundesministerium der Justiz (Gesetze im Internet — Arbeitszeitgesetz § 3)",
+      "checked_on": "2026-12-20",
+      "rule_ids": ["arbzg_normal_daily_hours", "arbzg_daily_max_hours_limit"]
+    },
+    "https://www.gesetze-im-internet.de/arbzg/__4.html": {
+      "country": "de",
+      "authority": "Bundesministerium der Justiz (Gesetze im Internet — Arbeitszeitgesetz § 4)",
+      "checked_on": "2026-12-20",
+      "rule_ids": ["arbzg_mandatory_break_threshold"]
+    },
+    "https://www.gesetze-im-internet.de/arbzg/__5.html": {
+      "country": "de",
+      "authority": "Bundesministerium der Justiz (Gesetze im Internet — Arbeitszeitgesetz § 5)",
+      "checked_on": "2026-12-20",
+      "rule_ids": ["arbzg_min_inter_shift_rest"]
     }
   }
 }

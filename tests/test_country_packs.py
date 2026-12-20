@@ -192,3 +192,79 @@ def test_in_spreadover_exceeding_10_5h_flags_anomaly():
     assert "in_max_hours_breach:10.5h" in lines[0].anomalies
     assert "in_spreadover_breach:11.0h" in lines[0].anomalies
 
+
+def test_de_pack_loads_official_arbzg_rules():
+    # Sources: https://www.gesetze-im-internet.de/arbzg/__3.html, __4.html, __5.html
+    pack = load_country_pack("de")
+    assert pack.country_code == "de"
+    assert pack.ordinary_daily_hours == 8.0
+    assert pack.unpaid_break_threshold_h == 6.0
+    assert pack.unpaid_break_min == 30
+    assert pack.max_daily_working_hours == 10.0
+    assert {r.rule_id for r in pack.rules} == {
+        "arbzg_normal_daily_hours",
+        "arbzg_daily_max_hours_limit",
+        "arbzg_mandatory_break_threshold",
+        "arbzg_min_inter_shift_rest",
+    }
+    for r in pack.rules:
+        assert r.source_url.startswith("https://www.gesetze-im-internet.de/arbzg/")
+        assert r.checked_on == "2026-12-20"
+
+
+def test_de_break_applies_only_above_6h():
+    # Under § 4 ArbZG, a 30-minute break applies when working time exceeds 6 hours.
+    # Source: https://www.gesetze-im-internet.de/arbzg/__4.html
+    sites = {"dus-hub": SiteConfig("dus-hub", 51.2277, 6.7735, radius_m=200.0)}
+    exact_6h = [
+        PunchEvent("d1", "emp-de1", "k1", "dus-hub", "in", _dt(8, 0), _dt(8, 0), "kiosk"),
+        PunchEvent("d2", "emp-de1", "k1", "dus-hub", "out", _dt(14, 0), _dt(14, 0), "kiosk"),
+    ]
+    lines_6h, dropped_6h = reconcile_shifts(exact_6h, sites, country="de")
+    assert dropped_6h == []
+    assert lines_6h[0].break_deducted_min == 0
+    assert lines_6h[0].regular_hours == 6.0
+
+    over_6h = [
+        PunchEvent("d3", "emp-de2", "k1", "dus-hub", "in", _dt(8, 0), _dt(8, 0), "kiosk"),
+        PunchEvent("d4", "emp-de2", "k1", "dus-hub", "out", _dt(14, 30), _dt(14, 30), "kiosk"),
+    ]
+    lines_65, dropped_65 = reconcile_shifts(over_6h, sites, country="de")
+    assert dropped_65 == []
+    assert lines_65[0].break_deducted_min == 30
+    assert lines_65[0].regular_hours == 6.0
+
+
+def test_de_max_daily_hours_10h_flags_breach():
+    # Under § 3 ArbZG, daily working time may be extended up to at most 10 hours.
+    # Source: https://www.gesetze-im-internet.de/arbzg/__3.html
+    sites = {"dus-hub": SiteConfig("dus-hub", 51.2277, 6.7735, radius_m=200.0)}
+    events = [
+        PunchEvent("d5", "emp-de3", "k1", "dus-hub", "in", _dt(7, 0), _dt(7, 0), "kiosk"),
+        PunchEvent("d6", "emp-de3", "k1", "dus-hub", "out", _dt(18, 0), _dt(18, 0), "kiosk"),
+    ]
+    lines, dropped = reconcile_shifts(events, sites, country="de")
+    assert dropped == []
+    assert lines[0].break_deducted_min == 30
+    assert lines[0].regular_hours == 8.0
+    assert lines[0].overtime_hours == 2.5
+    assert "arbzg_max_hours_breach:10.5h" in lines[0].anomalies
+
+
+def test_de_normal_shift_and_unknown_country_guard():
+    # Under § 3 ArbZG, normal workday is 8 hours; unknown country raises explicit ValueError.
+    # Source: https://www.gesetze-im-internet.de/arbzg/__3.html
+    sites = {"dus-hub": SiteConfig("dus-hub", 51.2277, 6.7735, radius_m=200.0)}
+    events = [
+        PunchEvent("d7", "emp-de4", "k1", "dus-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("d8", "emp-de4", "k1", "dus-hub", "out", _dt(17, 30), _dt(17, 30), "kiosk"),
+    ]
+    lines, dropped = reconcile_shifts(events, sites, country="de")
+    assert dropped == []
+    assert lines[0].regular_hours == 8.0
+    assert lines[0].overtime_hours == 0.0
+    assert lines[0].anomalies == ()
+    with pytest.raises(ValueError, match="unsupported country pack"):
+        load_country_pack("zz")
+
+

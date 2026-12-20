@@ -19,8 +19,9 @@ Jurisdiction-specific working hour, overtime, and mandatory break thresholds are
 | New Zealand | `nz` | Employment Relations Act 2000 (Part 6D) | 30m break after > 5.0h | - | 2026-11-30 |
 | Austria | `at` | Arbeitszeitgesetz (AZG - BGBl. Nr. 461/1969) | 30m break after > 6.0h (§ 11) | 12.0h (§ 9 AZG) | 2026-11-30 |
 | India | `in` | Factories Act, 1948 (§§ 54-56) & Code on Wages Rules (Rule 5) | 30m break after > 5.0h (§ 55) | 9.0h / 10.5h spread-over | 2026-12-03 |
+| Germany | `de` | Arbeitszeitgesetz (ArbZG §§ 3-5) | 30m break after > 6.0h (§ 4) | 10.0h (§ 3 ArbZG) | 2026-12-20 |
 
-Rules as of 2026-12-03. *Not legal or tax advice - check the official source.* Canonical regulatory URLs and timestamps are locked in `sources.lock.json`.
+Rules as of 2026-12-20. *Not legal or tax advice - check the official source.* Canonical regulatory URLs and timestamps are locked in `sources.lock.json`.
 
 ### Not Covered Yet
 
@@ -28,6 +29,7 @@ Rules as of 2026-12-03. *Not legal or tax advice - check the official source.* C
 - Night shift surcharges and Sunday/public holiday premium wage rules.
 - Special rest rules for pregnant employees and apprentices under the Austrian KJBG.
 - India state-specific Shops & Establishments Acts variations, Chief Inspector written exemptions (6h continuous / 12h spread-over under §§ 55-56), 48h weekly ceilings, and 2x overtime wage calculations.
+- Germany second-tier 45-minute break for shifts exceeding 9 hours (§ 4 ArbZG), 24-week / 6-month 8h averaging check (§ 3 ArbZG), and cross-shift 11-hour rest enforcement (§ 5 ArbZG).
 
 ## Running Tests
 
