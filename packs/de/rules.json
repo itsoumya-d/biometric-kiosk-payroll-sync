@@ -1,0 +1,50 @@
+{
+  "country_code": "de",
+  "statute_name": "Arbeitszeitgesetz (ArbZG)",
+  "rules": [
+    {
+      "id": "arbzg_normal_daily_hours",
+      "what": "Normal working-day threshold (§ 3 ArbZG): 8 hours per workday before balancing/overtime rules apply",
+      "values": {
+        "ordinary_daily_hours": 8.0
+      },
+      "source_url": "https://www.gesetze-im-internet.de/arbzg/__3.html",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "id": "arbzg_daily_max_hours_limit",
+      "what": "Statutory maximum daily working time (§ 3 ArbZG): extendable up to 10 hours if 8h average holds over 6 months / 24 weeks",
+      "values": {
+        "max_daily_working_hours": 10.0
+      },
+      "source_url": "https://www.gesetze-im-internet.de/arbzg/__3.html",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "id": "arbzg_mandatory_break_threshold",
+      "what": "Mandatory rest break (§ 4 ArbZG): at least 30 minutes when daily working time exceeds 6 hours (45 min tier above 9h listed in README Not Covered Yet)",
+      "values": {
+        "unpaid_break_threshold_h": 6.0,
+        "unpaid_break_min": 30
+      },
+      "source_url": "https://www.gesetze-im-internet.de/arbzg/__4.html",
+      "checked_on": "2026-12-20"
+    },
+    {
+      "id": "arbzg_min_inter_shift_rest",
+      "what": "Minimum uninterrupted rest between workdays (§ 5 ArbZG): 11 hours",
+      "values": {
+        "min_rest_between_shifts_hours": 11.0
+      },
+      "source_url": "https://www.gesetze-im-internet.de/arbzg/__5.html",
+      "checked_on": "2026-12-20"
+    }
+  ],
+  "defaults": {
+    "ordinary_daily_hours": 8.0,
+    "unpaid_break_threshold_h": 6.0,
+    "unpaid_break_min": 30,
+    "rounding_increment_min": 15,
+    "max_daily_working_hours": 10.0
+  }
+}
