@@ -38,3 +38,13 @@ Rules as of 2026-12-30. *Not legal or tax advice - check the official source.* C
 ```bash
 PYTHONPATH=src python3 -m pytest -v
 ```
+
+## Native core (Rust)
+
+`rust/deduplicate_punches` is the Rust version of `deduplicate_punches` in `src/kiosk_sync/reconciler.py`. It sorts offline replayed punches by employee, instant, and event ID, then drops duplicate IDs and same-kind bounce taps inside the configured window.
+
+Why native: It runs without a Python or Node runtime, rejects mixed naive/aware timestamps, and turns integer overflow into an explicit error.
+
+Run its tests: `cd rust && cargo test --all`
+
+Parity: the Rust code and the original give the same answer on all 14 cases of `fixtures/deduplicate_punches.json`, which `scripts/native_fixtures.py` writes by running the original.
