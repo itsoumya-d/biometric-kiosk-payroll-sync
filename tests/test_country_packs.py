@@ -1,4 +1,6 @@
 from datetime import datetime, timezone
+import json
+from pathlib import Path
 import pytest
 
 from kiosk_sync.reconciler import PunchEvent, SiteConfig, reconcile_shifts
@@ -266,5 +268,66 @@ def test_de_normal_shift_and_unknown_country_guard():
     assert lines[0].anomalies == ()
     with pytest.raises(ValueError, match="unsupported country pack"):
         load_country_pack("zz")
+
+
+def test_us_pack_loads_official_flsa_defaults():
+    # Source: https://www.dol.gov/agencies/whd/flsa
+    pack = load_country_pack("us")
+    assert pack.country_code == "us"
+    assert pack.ordinary_daily_hours == 8.0
+    assert pack.unpaid_break_min == 0
+    assert pack.rounding_increment_min == 15
+    by_id = {r.rule_id: r for r in pack.rules}
+    assert by_id["us_flsa_overtime_and_min_wage"].values["federal_minimum_wage_cents"] == 725
+    assert by_id["us_flsa_overtime_and_min_wage"].values["weekly_overtime_threshold_h"] == 40.0
+    assert by_id["us_flsa_overtime_and_min_wage"].values["overtime_multiplier"] == 1.5
+
+
+def test_us_normal_shift_no_federal_break_deduction():
+    # Federal FLSA does not require lunch or coffee breaks, so no automatic unpaid break is deducted.
+    # Source: https://www.dol.gov/general/topic/workhours/breaks
+    sites = {"sfo-hub": SiteConfig("sfo-hub", 37.7749, -122.4194, radius_m=200.0)}
+    events = [
+        PunchEvent("u1", "emp-us1", "k1", "sfo-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("u2", "emp-us1", "k1", "sfo-hub", "out", _dt(17, 0), _dt(17, 0), "kiosk"),
+    ]
+    lines, dropped = reconcile_shifts(events, sites, country="us")
+    assert dropped == []
+    assert lines[0].break_deducted_min == 0
+    assert lines[0].regular_hours == 8.0
+    assert lines[0].overtime_hours == 0.0
+    assert lines[0].anomalies == ()
+
+
+def test_us_quarter_hour_rounding_neutral_boundary():
+    # 29 CFR § 785.48 permits 15-minute rounding: 8h07m rounds to 8.0h; 8h08m rounds to 8.25h.
+    # Source: https://www.ecfr.gov/current/title-29/subtitle-B/chapter-V/subchapter-B/part-785/subpart-D/section-785.48
+    sites = {"nyc-hub": SiteConfig("nyc-hub", 40.7128, -74.0060, radius_m=200.0)}
+    down_events = [
+        PunchEvent("u3", "emp-us2", "k1", "nyc-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("u4", "emp-us2", "k1", "nyc-hub", "out", _dt(17, 7), _dt(17, 7), "kiosk"),
+    ]
+    up_events = [
+        PunchEvent("u5", "emp-us3", "k1", "nyc-hub", "in", _dt(9, 0), _dt(9, 0), "kiosk"),
+        PunchEvent("u6", "emp-us3", "k1", "nyc-hub", "out", _dt(17, 8), _dt(17, 8), "kiosk"),
+    ]
+    down_lines, _ = reconcile_shifts(down_events, sites, country="us")
+    up_lines, _ = reconcile_shifts(up_events, sites, country="us")
+    assert down_lines[0].regular_hours == 8.0
+    assert down_lines[0].overtime_hours == 0.0
+    assert up_lines[0].regular_hours == 8.0
+    assert up_lines[0].overtime_hours == 0.25
+
+
+def test_us_sources_locked_and_unknown_country_refused():
+    lock_path = Path(__file__).resolve().parent.parent / "sources.lock.json"
+    locked = json.loads(lock_path.read_text(encoding="utf-8"))["sources"]
+    pack = load_country_pack("us")
+    for rule in pack.rules:
+        assert rule.source_url in locked
+        assert locked[rule.source_url]["country"] == "us"
+    with pytest.raises(ValueError, match="unsupported country pack"):
+        load_country_pack("us-unknown")
+
 
 

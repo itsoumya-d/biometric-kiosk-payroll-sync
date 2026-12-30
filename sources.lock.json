@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "locked_at": "2026-12-03T06:25:00Z",
+  "locked_at": "2026-12-30T02:25:00Z",
   "sources": {
     "https://www.employment.govt.nz/hours-and-wages/hours-of-work": {
       "country": "nz",
@@ -61,6 +61,24 @@
       "authority": "Bundesministerium der Justiz (Gesetze im Internet — Arbeitszeitgesetz § 5)",
       "checked_on": "2026-12-20",
       "rule_ids": ["arbzg_min_inter_shift_rest"]
+    },
+    "https://www.dol.gov/agencies/whd/flsa": {
+      "country": "us",
+      "authority": "U.S. Department of Labor, Wage and Hour Division (FLSA)",
+      "checked_on": "2026-12-30",
+      "rule_ids": ["us_flsa_overtime_and_min_wage"]
+    },
+    "https://www.dol.gov/general/topic/workhours/breaks": {
+      "country": "us",
+      "authority": "U.S. Department of Labor (Breaks and Meal Periods)",
+      "checked_on": "2026-12-30",
+      "rule_ids": ["us_flsa_breaks_not_mandated"]
+    },
+    "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-V/subchapter-B/part-785/subpart-D/section-785.48": {
+      "country": "us",
+      "authority": "Electronic Code of Federal Regulations (29 CFR § 785.48)",
+      "checked_on": "2026-12-30",
+      "rule_ids": ["us_29cfr_785_48_rounding"]
     }
   }
 }
