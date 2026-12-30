@@ -1,0 +1,842 @@
+{
+  "unit": "deduplicate_punches",
+  "source": "src/kiosk_sync/reconciler.py:deduplicate_punches",
+  "cases": [
+    {
+      "name": "single_punch",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:01:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:01:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "out_of_order_replay",
+      "args": [
+        [
+          {
+            "event_id": "e3",
+            "employee_id": "emp-2",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 09:00:00+00:00",
+            "received_at": "2026-12-01 09:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 17:00:00+00:00",
+            "received_at": "2026-12-01 17:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 17:00:00+00:00",
+            "received_at": "2026-12-01 17:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e3",
+            "employee_id": "emp-2",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 09:00:00+00:00",
+            "received_at": "2026-12-01 09:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "double_tap_bounce_collapsed",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "kiosk",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:45+00:00",
+            "received_at": "2026-12-01 08:00:45+00:00",
+            "source": "kiosk",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "kiosk",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "e2"
+        ]
+      ]
+    },
+    {
+      "name": "alternating_in_out_within_window",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 08:00:30+00:00",
+            "received_at": "2026-12-01 08:00:30+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 08:00:30+00:00",
+            "received_at": "2026-12-01 08:00:30+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "mixed_tz_offset_same_instant_order",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 13:30:00+05:30",
+            "received_at": "2026-12-01 13:30:00+05:30",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:00+00:00",
+            "received_at": "2026-12-01 08:01:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 13:30:00+05:30",
+            "received_at": "2026-12-01 13:30:00+05:30",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "e2"
+        ]
+      ]
+    },
+    {
+      "name": "custom_bounce_window_60s",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "mobile",
+            "lat": -36.85,
+            "lon": 174.76
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:15+00:00",
+            "received_at": "2026-12-01 08:01:15+00:00",
+            "source": "mobile",
+            "lat": -36.85,
+            "lon": 174.76
+          }
+        ],
+        60
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "mobile",
+            "lat": -36.85,
+            "lon": 174.76
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:15+00:00",
+            "received_at": "2026-12-01 08:01:15+00:00",
+            "source": "mobile",
+            "lat": -36.85,
+            "lon": 174.76
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "empty_events",
+      "args": [
+        [],
+        90
+      ],
+      "expected": [
+        [],
+        []
+      ]
+    },
+    {
+      "name": "zero_bounce_window",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e3",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:01+00:00",
+            "received_at": "2026-12-01 08:00:01+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        0
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e3",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:01+00:00",
+            "received_at": "2026-12-01 08:00:01+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "e2"
+        ]
+      ]
+    },
+    {
+      "name": "limit_exact_boundary_90s",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:30+00:00",
+            "received_at": "2026-12-01 08:01:30+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e3",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:31+00:00",
+            "received_at": "2026-12-01 08:01:31+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e3",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:31+00:00",
+            "received_at": "2026-12-01 08:01:31+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "e2"
+        ]
+      ]
+    },
+    {
+      "name": "limit_fractional_microseconds",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:30.000001+00:00",
+            "received_at": "2026-12-01 08:01:30.000001+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:01:30.000001+00:00",
+            "received_at": "2026-12-01 08:01:30.000001+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "negative_bounce_window",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:10+00:00",
+            "received_at": "2026-12-01 08:00:10+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        -10
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:10+00:00",
+            "received_at": "2026-12-01 08:00:10+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        []
+      ]
+    },
+    {
+      "name": "unicode_employee_and_event_ids",
+      "args": [
+        [
+          {
+            "event_id": "evt-田中",
+            "employee_id": "田中",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "evt-é1",
+            "employee_id": "Émilie",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "evt-é1",
+            "employee_id": "Émilie",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 09:00:00+00:00",
+            "received_at": "2026-12-01 09:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "evt-ā1",
+            "employee_id": "Āwhina",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "evt-é1",
+            "employee_id": "Émilie",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "evt-ā1",
+            "employee_id": "Āwhina",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "evt-田中",
+            "employee_id": "田中",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "evt-é1"
+        ]
+      ]
+    },
+    {
+      "name": "duplicate_event_ids_different_times",
+      "args": [
+        [
+          {
+            "event_id": "dup-1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "dup-1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 10:00:00+00:00",
+            "received_at": "2026-12-01 10:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "ok-2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 17:00:00+00:00",
+            "received_at": "2026-12-01 17:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "expected": [
+        [
+          {
+            "event_id": "dup-1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "ok-2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "out",
+            "recorded_at": "2026-12-01 17:00:00+00:00",
+            "received_at": "2026-12-01 17:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        [
+          "dup-1"
+        ]
+      ]
+    },
+    {
+      "name": "invalid_mixed_naive_and_aware_tz",
+      "args": [
+        [
+          {
+            "event_id": "e1",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:00:00+00:00",
+            "received_at": "2026-12-01 08:00:00+00:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          },
+          {
+            "event_id": "e2",
+            "employee_id": "emp-1",
+            "terminal_id": "k1",
+            "site_id": "s1",
+            "kind": "in",
+            "recorded_at": "2026-12-01 08:05:00",
+            "received_at": "2026-12-01 08:05:00",
+            "source": "biometric",
+            "lat": null,
+            "lon": null
+          }
+        ],
+        90
+      ],
+      "error": "TypeError"
+    }
+  ]
+}
