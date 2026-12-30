@@ -1,0 +1,47 @@
+{
+  "country_code": "us",
+  "statute_name": "Fair Labor Standards Act (FLSA) & 29 CFR § 785.48",
+  "rules": [
+    {
+      "id": "us_flsa_overtime_and_min_wage",
+      "what": "Federal minimum wage $7.25/hr (725 cents) and 1.5x overtime after 40 hours in a workweek; 8.0h/day benchmark across a 5-day schedule",
+      "values": {
+        "federal_minimum_wage_cents": 725,
+        "weekly_overtime_threshold_h": 40.0,
+        "overtime_multiplier": 1.5,
+        "ordinary_daily_hours": 8.0
+      },
+      "source_url": "https://www.dol.gov/agencies/whd/flsa",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "us_flsa_breaks_not_mandated",
+      "what": "Federal law does not require lunch or coffee breaks; short rest breaks (5-20 min) are paid and bona fide meal periods (30+ min) are unpaid only when completely relieved of duties",
+      "values": {
+        "federal_break_mandated": 0,
+        "short_paid_break_min_lower": 5,
+        "short_paid_break_max_min": 20,
+        "unpaid_break_threshold_h": 24.0,
+        "unpaid_break_min": 0
+      },
+      "source_url": "https://www.dol.gov/general/topic/workhours/breaks",
+      "checked_on": "2026-12-30"
+    },
+    {
+      "id": "us_29cfr_785_48_rounding",
+      "what": "Quarter-hour (15-minute) time-clock rounding permitted when neutral and averaging out so employees are fully paid for actual time worked",
+      "values": {
+        "rounding_increment_min": 15
+      },
+      "source_url": "https://www.ecfr.gov/current/title-29/subtitle-B/chapter-V/subchapter-B/part-785/subpart-D/section-785.48",
+      "checked_on": "2026-12-30"
+    }
+  ],
+  "defaults": {
+    "ordinary_daily_hours": 8.0,
+    "unpaid_break_threshold_h": 24.0,
+    "unpaid_break_min": 0,
+    "rounding_increment_min": 15,
+    "max_daily_working_hours": 24.0
+  }
+}
